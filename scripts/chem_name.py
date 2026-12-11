@@ -88,9 +88,24 @@ def _get_namer(emit_tier: str | None, style: str):
 
         with rdBase.BlockLogs():  # importing Orthonym logs to RDKit
             from orthonym import Orthonym
+            from orthonym.jars import JarUnavailable, require_all
             from orthonym.tiers import default_tier, emit_tier_flags
     except ImportError:
         raise SetupError(INSTALL_HELP)
+    # Resolve (and on first use download) the jars BEFORE choosing the
+    # default tier: default_tier() only returns "best-effort" when the OPSIN
+    # jar is already present. This mirrors orthonym's own CLI startup, and
+    # honors ORTHONYM_NO_DOWNLOAD and ORTHONYM_ALLOW_REDUCED.
+    try:
+        with rdBase.BlockLogs():
+            require_all()
+    except JarUnavailable as e:
+        raise SetupError(
+            f"Error: Orthonym jars are not available ({e}). Run "
+            "`orthonym --fetch-jars` (needs network access to github.com) "
+            "or set ORTHONYM_JAR_DIR; ORTHONYM_ALLOW_REDUCED=1 allows "
+            "unverified PIN-tier naming without the jars."
+        )
     tier = emit_tier or default_tier(style)
     try:
         with rdBase.BlockLogs():
