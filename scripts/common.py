@@ -248,6 +248,11 @@ def _read_xyz_file(path: Path, charge: int) -> list[tuple[str, Chem.Mol]]:
         print(f"Warning: could not perceive bonds in {path.name} for "
               f"total charge {charge}: {e}", file=sys.stderr)
         return []
+    try:
+        # Assign any stereochemistry that the geometry defines
+        Chem.AssignStereochemistryFrom3D(mol)
+    except Exception:
+        pass
     print(f"Note: bonds and bond orders in {path.name} were perceived from "
           f"coordinates assuming total charge {charge}.", file=sys.stderr)
     return [(f"{path.name}#1", mol)]
