@@ -28,7 +28,8 @@ def mol_to_image(
     format: str = "png",
     kekulize: bool = False,
     show_atom_numbers: bool = False,
-    highlight_atoms: list = None
+    highlight_atoms: list = None,
+    stereo_annotation: bool = False
 ) -> bool:
     """
     Generate an image from an RDKit Mol object.
@@ -42,6 +43,8 @@ def mol_to_image(
         kekulize: Whether to show Kekulé structure
         show_atom_numbers: Whether to display atom indices
         highlight_atoms: List of atom indices to highlight
+        stereo_annotation: Whether to label stereocenters and E/Z bonds
+            with their CIP descriptors
         
     Returns:
         True if successful, False otherwise
@@ -59,6 +62,7 @@ def mol_to_image(
         # Configure drawing options
         opts = drawer.drawOptions()
         opts.addAtomIndices = show_atom_numbers
+        opts.addStereoAnnotation = stereo_annotation
         
         if kekulize:
             Chem.Kekulize(mol)

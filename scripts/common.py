@@ -42,6 +42,85 @@ except ImportError:
     HAS_PUBCHEM = False
 
 
+def opsin_to_smiles(chemical_name: str) -> str | None:
+    """
+    Parse a chemical name with OPSIN only (offline, no dictionary or network).
+
+    Args:
+        chemical_name: IUPAC or common name
+
+    Returns:
+        SMILES string, or None if py2opsin is missing or OPSIN cannot parse
+        the name
+    """
+    if not HAS_OPSIN:
+        return None
+    try:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            smiles = py2opsin.py2opsin(chemical_name)
+        if smiles and isinstance(smiles, str) and smiles.strip():
+            return smiles.strip()
+    except Exception:
+        pass
+    return None
+
+
+def name_to_smiles_with_source(
+    chemical_name: str
+) -> tuple[str | None, str | None]:
+    """
+    Convert a chemical name to SMILES and report which resolver succeeded.
+
+    Resolution order is the same as name_to_smiles: local common_molecules
+    dictionary, OPSIN, then PubChem (network).
+
+    Args:
+        chemical_name: Common name or IUPAC name of the chemical
+
+    Returns:
+        Tuple of (SMILES or None, source), where source is
+        'common_molecules', 'opsin', 'pubchem', or None if not found
+    """
+    # 1. Local dictionary (fastest, no network)
+    if HAS_COMMON_MOLECULES:
+        try:
+            smiles = get_common_smiles(chemical_name)
+            if smiles:
+                return smiles, "common_molecules"
+        except Exception:
+            pass  # Fall through to other methods
+
+    # 2. OPSIN is local (no network required)
+    smiles = opsin_to_smiles(chemical_name)
+    if smiles:
+        return smiles, "opsin"
+
+    # 3. PubChem (requires network)
+    if HAS_PUBCHEM:
+        try:
+            compounds = pcp.get_compounds(chemical_name, 'name')
+            if compounds:
+                # Use .smiles property (isomeric SMILES with stereochemistry)
+                smiles = compounds[0].smiles
+                if smiles:
+                    return smiles, "pubchem"
+        except Exception as e:
+            print(f"PubChem lookup failed: {e}")
+            return None, None
+
+    # No methods available or all failed
+    if not HAS_COMMON_MOLECULES and not HAS_PUBCHEM and not HAS_OPSIN:
+        print("Warning: No chemical name resolution available.")
+        print("Options:")
+        print("  - Place common_molecules.py in the scripts directory")
+        print("  - Install pubchempy: pip install pubchempy --break-system-packages")
+        print("  - Install py2opsin: pip install py2opsin --break-system-packages")
+
+    return None, None
+
+
 def name_to_smiles(chemical_name: str) -> str | None:
     """
     Convert a chemical name to SMILES.
@@ -57,50 +136,7 @@ def name_to_smiles(chemical_name: str) -> str | None:
     Returns:
         SMILES string or None if not found
     """
-    # 1. First, try the local common_molecules dictionary (fastest, no network)
-    if HAS_COMMON_MOLECULES:
-        try:
-            smiles = get_common_smiles(chemical_name)
-            if smiles:
-                return smiles
-        except Exception:
-            pass  # Fall through to other methods
-    
-    # 2. Try OPSIN since it's local (no network required)
-    if HAS_OPSIN:
-        try:
-            import warnings
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                smiles = py2opsin.py2opsin(chemical_name)
-            # Check if we got a valid result
-            if smiles and isinstance(smiles, str) and smiles.strip():
-                return smiles.strip()
-        except Exception:
-            pass  # Fall through to PubChem
-    
-    # 3. Fall back to PubChem (requires network)
-    if HAS_PUBCHEM:
-        try:
-            compounds = pcp.get_compounds(chemical_name, 'name')
-            if compounds:
-                # Use .smiles property (isomeric SMILES with stereochemistry)
-                smiles = compounds[0].smiles
-                if smiles:
-                    return smiles
-        except Exception as e:
-            print(f"PubChem lookup failed: {e}")
-            return None
-    
-    # No methods available or all failed
-    if not HAS_COMMON_MOLECULES and not HAS_PUBCHEM and not HAS_OPSIN:
-        print("Warning: No chemical name resolution available.")
-        print("Options:")
-        print("  - Place common_molecules.py in the scripts directory")
-        print("  - Install pubchempy: pip install pubchempy --break-system-packages")
-        print("  - Install py2opsin: pip install py2opsin --break-system-packages")
-    
-    return None
+    return name_to_smiles_with_source(chemical_name)[0]
 
 
 def smiles_to_mol(smiles: str) -> Chem.Mol | None:
