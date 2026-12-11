@@ -60,7 +60,7 @@ def main():
     # Common options
     parser.add_argument(
         "--input-type", "-t",
-        choices=["name", "smiles", "inchi"],
+        choices=["name", "smiles", "inchi", "file", "auto"],
         default="name",
         help="Input type (default: name)"
     )

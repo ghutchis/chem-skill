@@ -105,7 +105,7 @@ def chemical_to_image(
     Args:
         chemical: Chemical identifier (name, SMILES, or InChI)
         output_path: Path to save the image
-        input_type: Type of input ('name', 'smiles', 'inchi')
+        input_type: Type of input ('name', 'smiles', 'inchi', 'file', 'auto')
         width: Image width in pixels
         height: Image height in pixels
         format: Output format ('png' or 'svg')
@@ -141,7 +141,7 @@ def batch_convert(
     Args:
         chemicals: List of chemical identifiers
         output_dir: Directory to save images
-        input_type: Type of input ('name', 'smiles', 'inchi')
+        input_type: Type of input ('name', 'smiles', 'inchi', 'file', 'auto')
         width: Image width in pixels
         height: Image height in pixels
         format: Output format ('png' or 'svg')
@@ -194,7 +194,7 @@ def main():
     )
     parser.add_argument(
         "--input-type", "-t",
-        choices=["name", "smiles", "inchi"],
+        choices=["name", "smiles", "inchi", "file", "auto"],
         default="name",
         help="Input type (default: name)"
     )
