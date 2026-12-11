@@ -116,8 +116,8 @@ Generate HTML files with rotatable, zoomable 3D molecular models.
 # Basic usage
 python scripts/chem_3d.py "dopamine" --output dopamine.html
 
-# Ball-and-stick style
-python scripts/chem_3d.py "serotonin" --style ballstick --output serotonin.html
+# Stick style, without the surface
+python scripts/chem_3d.py "serotonin" --style stick --no-surface --output serotonin.html
 
 # From SMILES
 python scripts/chem_3d.py "CCO" --input-type smiles --output ethanol.html
@@ -133,16 +133,18 @@ python scripts/chem_3d.py "aspirin" --embed --output aspirin_widget.html
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--input-type`, `-t` | Input format: `name`, `smiles` | `name` |
+| `--input-type`, `-t` | Input format: `name`, `smiles`, `inchi`, `file`, `auto` | `name` |
 | `--output`, `-o` | Output file path | `molecule_3d.html` |
 | `--width`, `-W` | Viewer width in pixels | `500` |
 | `--height`, `-H` | Viewer height in pixels | `400` |
-| `--style`, `-s` | Render style: `stick`, `sphere`, `line`, `ballstick` | `stick` |
+| `--style`, `-s` | Render style: `stick`, `sphere`, `line`, `ballstick` | `ballstick` |
 | `--conformers`, `-c` | Number of conformers to sample | `10` |
 | `--no-optimize` | Skip MMFF geometry optimization | `False` |
 | `--no-controls` | Hide style/spin buttons | `False` |
 | `--embed` | Output snippet without HTML wrapper | `False` |
+| `--no-surface` | Hide the translucent van der Waals surface, shown by default | `False` |
 | `--use-cdn` | Load 3Dmol.js from CDN (requires network) | `False` |
+| `--js-path`, `-j` | Link a local 3Dmol-min.js file instead of embedding it | `None` |
 
 ### Unified CLI
 

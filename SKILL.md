@@ -63,9 +63,9 @@ pip install orthonym --break-system-packages && orthonym --fetch-jars
 
 ## Input types
 
-`--input-type` / `-t` accepts `name`, `smiles`, `inchi`, `file`, and `auto` for `chem_2d.py` and `chem_vis.py`. `chem_3d.py` accepts only `name` and `smiles`; use `chem_vis.py --3d` for the others.
+`--input-type` / `-t` accepts `name`, `smiles`, `inchi`, `file`, and `auto` for `chem_2d.py`, `chem_3d.py`, and `chem_vis.py`.
 
-- `file` reads a structure file (`.mol`, `.sdf`, `.mol2`, `.pdb`, `.xyz`, `.smi`, `.inchi`; other formats if Open Babel is installed). Only the first record is used for drawing.
+- `file` reads a structure file (`.mol`, `.sdf`, `.mol2`, `.pdb`, `.xyz`, `.smi`, `.inchi`; other formats if Open Babel is installed). Only the first record is used for drawing or 3D.
 - `auto` picks file, InChI, SMILES, or name. Ambiguous strings resolve to SMILES: `CO` is methanol, not carbon monoxide.
 - `.xyz` files carry no bonds; they are perceived from coordinates assuming neutral charge.
 - The default stays `name`.
@@ -115,16 +115,18 @@ python scripts/chem_3d.py "serotonin" --embed --output serotonin_widget.html
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--input-type`, `-t` | `name`, `smiles` | `name` |
+| `--input-type`, `-t` | `name`, `smiles`, `inchi`, `file`, `auto` | `name` |
 | `--output`, `-o` | Output file path | `molecule_3d.html` |
 | `--width`, `-W` | Viewer width (px) | 500 |
 | `--height`, `-H` | Viewer height (px) | 400 |
-| `--style`, `-s` | `stick`, `sphere`, `line`, `ballstick` | `stick` |
+| `--style`, `-s` | `stick`, `sphere`, `line`, `ballstick` | `ballstick` |
 | `--conformers`, `-c` | Conformers to sample | 10 |
 | `--no-optimize` | Skip MMFF optimization | False |
 | `--no-controls` | Hide interactive buttons | False |
+| `--no-surface` | Hide the translucent van der Waals surface, shown by default | False |
 | `--embed` | Snippet without HTML wrapper; the parent page must load 3Dmol.js | False |
 | `--use-cdn` | Load 3Dmol.js from the CDN instead of inlining it | False |
+| `--js-path`, `-j` | Link a local 3Dmol-min.js file instead of embedding it | None |
 
 ```python
 import sys; sys.path.insert(0, "scripts")
