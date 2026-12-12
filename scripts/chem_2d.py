@@ -28,7 +28,8 @@ def mol_to_image(
     format: str = "png",
     kekulize: bool = False,
     show_atom_numbers: bool = False,
-    highlight_atoms: list = None
+    highlight_atoms: list = None,
+    stereo_annotation: bool = False
 ) -> bool:
     """
     Generate an image from an RDKit Mol object.
@@ -42,6 +43,8 @@ def mol_to_image(
         kekulize: Whether to show Kekulé structure
         show_atom_numbers: Whether to display atom indices
         highlight_atoms: List of atom indices to highlight
+        stereo_annotation: Whether to label stereocenters and E/Z bonds
+            with their CIP descriptors
         
     Returns:
         True if successful, False otherwise
@@ -59,6 +62,7 @@ def mol_to_image(
         # Configure drawing options
         opts = drawer.drawOptions()
         opts.addAtomIndices = show_atom_numbers
+        opts.addStereoAnnotation = stereo_annotation
         
         if kekulize:
             Chem.Kekulize(mol)
@@ -105,7 +109,7 @@ def chemical_to_image(
     Args:
         chemical: Chemical identifier (name, SMILES, or InChI)
         output_path: Path to save the image
-        input_type: Type of input ('name', 'smiles', 'inchi')
+        input_type: Type of input ('name', 'smiles', 'inchi', 'file', 'auto')
         width: Image width in pixels
         height: Image height in pixels
         format: Output format ('png' or 'svg')
@@ -141,7 +145,7 @@ def batch_convert(
     Args:
         chemicals: List of chemical identifiers
         output_dir: Directory to save images
-        input_type: Type of input ('name', 'smiles', 'inchi')
+        input_type: Type of input ('name', 'smiles', 'inchi', 'file', 'auto')
         width: Image width in pixels
         height: Image height in pixels
         format: Output format ('png' or 'svg')
@@ -194,7 +198,7 @@ def main():
     )
     parser.add_argument(
         "--input-type", "-t",
-        choices=["name", "smiles", "inchi"],
+        choices=["name", "smiles", "inchi", "file", "auto"],
         default="name",
         help="Input type (default: name)"
     )
